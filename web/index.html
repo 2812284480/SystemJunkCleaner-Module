@@ -4,12 +4,10 @@
 <meta charset="UTF-8">
 <meta name="theme-color" content="#0f1115">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>系统垃圾清理</title>
-<link rel="stylesheet" href="style.css?v=318">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css?v=330">
 <script>if(localStorage.getItem("sc_theme")==="light"){document.documentElement.setAttribute("data-theme","light");}</script>
 </head>
 <body>
@@ -46,7 +44,7 @@
         <div class="sub">System Cleaner</div>
       </div>
     </div>
-    <button class="btn btn-ghost btn-sm" id="thBtn" onclick="toggleTheme()">浅色模式</button>
+    <button class="theme-switch" id="thBtn" onclick="toggleTheme()" aria-label="切换主题"><span class="ts-stars"><i></i><i></i><i></i></span><span class="ts-cloud"></span><span class="ts-orb"></span></button>
   </header>
 
   <div class="stats">
@@ -56,6 +54,7 @@
   </div>
 
   <nav class="tabs" role="tablist">
+    <span class="tab-ind" id="tabInd" aria-hidden="true"></span>
     <button class="tab active" data-p="clean"><svg class="ic" aria-hidden="true"><use href="#i-clean"/></svg><span>清理</span></button>
     <button class="tab" data-p="stats"><svg class="ic" aria-hidden="true"><use href="#i-stats"/></svg><span>统计</span></button>
     <button class="tab" data-p="whitelist"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span>白名单</span></button>
@@ -223,7 +222,8 @@
   <footer class="ft">System Junk Cleaner · MIT License</footer>
 </div>
 <div class="toast" id="toast"></div>
-<script src="liquid-glass.js?v=318"></script>
-<script src="app.js?v=318"></script>
+<script src="glass-gl.js?v=330"></script>
+<script src="liquid-glass.js?v=330"></script>
+<script src="app.js?v=330"></script>
 </body>
 </html>
