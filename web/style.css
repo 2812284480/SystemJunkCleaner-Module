@@ -546,3 +546,91 @@ html.gl-on body{background:#08080a}
 /* ===== 去除卡片/按钮白色边框 ===== */
 .lg-glass,.btn,.tab-ind,.wl-item,.msi,.doc,.toast{border-color:transparent!important}
 .lg-glass::before{display:none}
+
+/* ===== 统计页顶部概览 ===== */
+.ov-card{padding:12px}
+.ov-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ov-item{text-align:center;padding:6px 4px;border-radius:12px;background:rgba(255,255,255,.06)}
+.ov-item b{display:block;font-size:var(--fs-lg);font-weight:600;font-variant-numeric:tabular-nums}
+.ov-item span{display:block;font-size:var(--fs-sm);color:var(--text2);margin-top:2px}
+
+/* ===== 白名单紧凑列表 ===== */
+.wl-item{padding:9px 10px!important;margin-bottom:6px!important;border-radius:12px!important}
+.wl-item .wl-label{font-size:13px}
+.wl-item code{font-size:11px}
+.wl-switch,.wl-slider{width:38px!important;height:22px!important}
+.wl-slider::before{width:14px!important;height:14px!important;top:3px!important;left:3px!important}
+.wl-switch input:checked + .wl-slider::before{left:19px!important}
+.wl-item.on{background:rgba(217,130,43,.10)}
+:root:not([data-theme="light"]) .wl-item.on{background:rgba(79,124,255,.14)}
+#p-whitelist{padding-bottom:72px}
+.wl-actions{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:calc(100% - 32px);max-width:448px;z-index:20;margin:0!important;padding:8px;border-radius:9999px;background:rgba(255,255,255,.78);box-shadow:0 6px 22px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+:root:not([data-theme="light"]) .wl-actions{background:rgba(20,22,26,.80);box-shadow:0 6px 22px rgba(0,0,0,.5)}
+
+/* ===== 日志页时间线 ===== */
+.log-bar{position:sticky;top:70px;z-index:9;background:var(--bg);padding:8px 0 6px;border-radius:16px;margin-bottom:4px}
+.log-bar .tools{margin-bottom:6px}
+.log{max-height:none;padding:10px 8px}
+.log-line{position:relative;padding:3px 6px 3px 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;font-size:11.5px;line-height:1.55;border-radius:6px}
+.log-line::before{content:"";position:absolute;left:5px;top:.75em;width:5px;height:5px;border-radius:50%;background:var(--text2);opacity:.55}
+.log-line.log-err::before{background:var(--err);opacity:1}
+.log-line.log-warn::before{background:var(--warn);opacity:1}
+.log-line.log-done::before{background:var(--accent);opacity:1}
+.log-line.log-clean::before{background:#22c55e;opacity:.9}
+.log-line.log-phase::before{background:var(--g2);opacity:.9}
+.log-line.open{white-space:normal;word-break:break-all}
+
+/* ===== 选中标签与首张卡片液态融合 ===== */
+.tabs{overflow:visible}
+.tab-neck{position:absolute;left:0;bottom:-16px;height:20px;width:0;z-index:2;pointer-events:none;opacity:0;
+  border-radius:0 0 12px 12px;
+  background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(240,232,218,.90));
+  box-shadow:0 2px 6px rgba(90,70,40,.12);
+  transition:transform .35s cubic-bezier(.3,1.2,.4,1),width .35s cubic-bezier(.3,1.2,.4,1),background .3s,box-shadow .3s;
+}
+:root:not([data-theme="light"]) .tab-neck{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.page.on > .card:first-child{position:relative}
+.page.on{transform-origin:50% 0;animation:pageDrop .36s cubic-bezier(.2,.8,.3,1) both}
+@keyframes pageDrop{
+  from{opacity:0;transform:translateY(-8px) scale(.98);clip-path:inset(0 14% 100% 14% round 24px)}
+  to{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 0)}
+}
+@media (prefers-reduced-motion:reduce){.page.on{animation:none}}
+
+/* ===== 连接处真正融合：同宽同色连续玻璃柱 ===== */
+.tab-ind{border-radius:16px 16px 0 0}
+.tab-neck{top:calc(100% - 4px);bottom:auto;height:28px;width:0;border-radius:0 0 16px 16px;box-shadow:none;
+  background:linear-gradient(180deg,rgba(240,232,218,.90) 0%,rgba(255,255,255,.42) 45%,rgba(255,255,255,.42) 100%);
+  transition:transform .35s cubic-bezier(.3,1.2,.4,1),width .35s cubic-bezier(.3,1.2,.4,1),background .3s;
+}
+:root:not([data-theme="light"]) .tab-neck{background:linear-gradient(180deg,rgba(255,255,255,.06) 0%,rgba(255,255,255,.10) 45%,rgba(255,255,255,.10) 100%)}
+.page.on > .card:first-child{border-top-left-radius:20px;border-top-right-radius:20px}
+
+/* ===== 连接颈可见化：跨过标签与卡片缝隙 ===== */
+.tab-ind{border-radius:16px 16px 0 0;background:linear-gradient(180deg,rgba(255,252,246,.98),rgba(240,230,214,.94))}
+:root:not([data-theme="light"]) .tab-ind{background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.tab-neck{top:calc(100% - 4px);height:14px;border-radius:0 0 10px 10px;box-shadow:0 2px 6px rgba(0,0,0,.10);
+  background:linear-gradient(180deg,rgba(240,230,214,.94) 0%,rgba(255,255,255,.42) 100%);}
+:root:not([data-theme="light"]) .tab-neck{background:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.10) 100%);box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.tab-neck{top:calc(100% - 5px)}
+.tab-neck{margin-top:-2px}
+
+/* ===== 史莱姆连接轮廓 ===== */
+.wrap{position:relative}
+.slime-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:15;overflow:visible}
+#slimePath{fill:rgba(255,255,255,.04);stroke:rgba(255,255,255,.55);stroke-width:1.5;stroke-linejoin:round}
+:root:not([data-theme="light"]) #slimePath{stroke:rgba(255,255,255,.28);fill:rgba(255,255,255,.03)}
+.tab-ind{border-radius:9999px}
+.tab-neck{display:none}
+
+/* ===== 撤销连接效果 ===== */
+.page.on{animation:pageZoom .3s cubic-bezier(.2,.9,.3,1.15) both;transform-origin:center}
+.page.on > .card:first-child{border-top-left-radius:24px;border-top-right-radius:24px}
+.tab-neck,.slime-svg{display:none!important}
+.tabs .lg-glow{display:none!important}
+
+/* ===== 切页流畅优化 ===== */
+.page.on{animation:pageFade .18s ease both;transform:none!important;clip-path:none!important}
+@keyframes pageFade{from{opacity:0}to{opacity:1}}
+.tab-ind{transition:transform .45s cubic-bezier(.3,1.35,.4,1),background .3s,box-shadow .3s,border-color .3s}
+#logView,#wlList{content-visibility:auto;contain-intrinsic-size:auto 420px}

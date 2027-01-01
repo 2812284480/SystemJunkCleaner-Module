@@ -298,7 +298,12 @@ collect "$SCAN_D/deep" "deep"
 collect "$SCAN_D/sp" "sp"
 if [ "$MODE" = "run" ] && [ -s "$bf_all" ]; then
   # v2-a13: 大文件保护删除 (只删小于 MAX_FILE_KB 的文件 + 空目录)
-  awk 'NR%2==0{print}' "$bf_all" | tr '\n' '\0' | xargs -0 sh -c 'find "$@" -type f -size -'"$MAX_FILE_KB"'k -delete >/dev/null 2>&1; find "$@" -type d -empty -delete >/dev/null 2>&1' sh
+  # 优先用原生 fastrm (dirfd+unlinkat 多线程并行), 缺失则回退 find
+  if [ -x "$MODDIR/system/bin/fastrm" ]; then
+    awk 'NR%2==0{print}' "$bf_all" | tr '\n' '\0' | xargs -0 "$MODDIR/system/bin/fastrm" -s "${MAX_FILE_KB:-10240}" -j 8 >/dev/null 2>&1
+  else
+    awk 'NR%2==0{print}' "$bf_all" | tr '\n' '\0' | xargs -0 -P 8 -n 64 sh -c 'find "$@" -type f -size -'"$MAX_FILE_KB"'k -delete >/dev/null 2>&1; find "$@" -type d -empty -delete >/dev/null 2>&1' sh
+  fi
   # 残留定位 (一次 find + awk 前缀匹配, 免逐目录 ls fork)
   awk 'NR%2==0{print}' "$bf_all" > "$SCAN_D/roots.$$"
   ne_set=$(awk 'NR%2==0{print}' "$bf_all" | tr '\n' '\0' | xargs -0 sh -c 'find "$@" -mindepth 1 2>/dev/null' sh | awk -v rf="$SCAN_D/roots.$$" 'BEGIN{while((getline r<rf)>0)if(r!="")L[r]=length(r)}{best="";bl=0;for(r in L)if(substr($0,1,L[r])==r&&L[r]>bl){best=r;bl=L[r]}if(best!="")print best}' | sort -u)

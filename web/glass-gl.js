@@ -53,7 +53,7 @@
   function frame(now){
     raf=requestAnimationFrame(frame);
     if(document.hidden)return;
-    if(now-last<33)return;
+    if(now-last<50)return;
     last=now;
     gl.uniform1f(uTime,now/1000);
     gl.uniform1f(uTheme,document.documentElement.getAttribute('data-theme')==='light'?1:0);

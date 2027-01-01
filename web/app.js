@@ -52,6 +52,8 @@ async function ov(){
     var d=await(await fetch("/cgi-bin/status.cgi")).json();
     document.getElementById("lastClean").textContent=ft(d.last_clean);
     document.getElementById("totalFreed").textContent=fs(d.total_freed);
+    var _oc=document.getElementById("ovClean");if(_oc)_oc.textContent=(d.total_clean||0);
+    var _of=document.getElementById("ovFreed");if(_of)_of.textContent=fs(d.total_freed);
     setState(d.locked);
     var nc=document.getElementById("nextClean");
     if(nc)nc.textContent="下次清理："+(d.next_clean?ft(d.next_clean):"--");window.__nextClean=Number(d.next_clean)||0;
@@ -62,6 +64,7 @@ async function ov(){
       document.getElementById("stUsed").textContent=fs(d.storage_total-d.storage_free);
       document.getElementById("stFree").textContent=fs(d.storage_free);
       document.getElementById("stTotal").textContent=fs(d.storage_total);
+      var _ovf=document.getElementById("ovFree");if(_ovf)_ovf.textContent=fs(d.storage_free);
     }
     var mv=document.getElementById("msVer");
     if(mv){
@@ -607,13 +610,14 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)ov()
     pmRaf=requestAnimationFrame(function(){
       pmRaf=0;var ev=pmEv;if(!ev)return;
       var t=ev.target;var el=t&&t.closest?t.closest(".lg-glass"):null;
-      if(!el){if(lastEl){clear(lastEl);lastEl=null;}return;}
+      if(!el||el.classList.contains("tabs")){if(lastEl){clear(lastEl);lastEl=null;}return;}
       lightEl(el,ev);
     });
   },{passive:true});
   document.addEventListener("pointerdown",function(e){
     var t=e.target;var el=t&&t.closest?t.closest(".lg-glass"):null;
     if(!el)return;
+    if(el.classList.contains("tabs"))return;
     lightEl(el,e);
     if(!el.classList.contains("tabs"))addRipple(el,e);
   },{passive:true});
@@ -661,6 +665,17 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)ov()
   window.__tabInd=upd;
   window.addEventListener("resize",upd,{passive:true});
   window.addEventListener("load",upd);
+  setTimeout(upd,450);
   setTimeout(upd,120);
   upd();
 })();
+
+/* 日志行点击展开 */
+(function(){
+  var lv=document.getElementById("logView");
+  if(lv)lv.addEventListener("click",function(e){
+    var ln=e.target.closest?e.target.closest(".log-line"):null;
+    if(ln)ln.classList.toggle("open");
+  });
+})();
+

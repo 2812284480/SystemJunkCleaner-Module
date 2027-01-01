@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>系统垃圾清理</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=332">
+<link rel="stylesheet" href="style.css?v=343">
 <script>if(localStorage.getItem("sc_theme")==="light"){document.documentElement.setAttribute("data-theme","light");}</script>
 </head>
 <body>
@@ -46,13 +46,11 @@
     </div>
     <button class="theme-switch" id="thBtn" onclick="toggleTheme()" aria-label="切换主题"><span class="ts-stars"><i></i><i></i><i></i></span><span class="ts-cloud"></span><span class="ts-orb"></span></button>
   </header>
-
   <div class="stats">
     <div class="stat"><div class="stat-v" id="lastClean">-</div><div class="stat-l">上次清理</div></div>
     <div class="stat"><div class="stat-v" id="totalFreed">-</div><div class="stat-l">累计释放</div></div>
     <div class="stat"><div class="stat-v" id="stateText">-</div><div class="stat-l">状态</div></div>
   </div>
-
   <nav class="tabs" role="tablist">
     <span class="tab-ind" id="tabInd" aria-hidden="true"></span>
     <button class="tab active" data-p="clean"><svg class="ic" aria-hidden="true"><use href="#i-clean"/></svg><span>清理</span></button>
@@ -61,7 +59,6 @@
     <button class="tab" data-p="config"><svg class="ic" aria-hidden="true"><use href="#i-config"/></svg><span>配置</span></button>
     <button class="tab" data-p="log"><svg class="ic" aria-hidden="true"><use href="#i-log"/></svg><span>日志</span></button>
   </nav>
-
   <section class="page on" id="p-clean">
     <div class="card clean-hero">
       <div class="card-title">清理模式</div>
@@ -86,8 +83,14 @@
       <div class="res" id="res"></div>
     </div>
   </section>
-
   <section class="page" id="p-stats">
+    <div class="card ov-card">
+      <div class="ov-grid">
+        <div class="ov-item"><b id="ovClean">-</b><span>清理次数</span></div>
+        <div class="ov-item"><b id="ovFreed">-</b><span>累计释放</span></div>
+        <div class="ov-item"><b id="ovFree">-</b><span>可用空间</span></div>
+      </div>
+    </div>
     <div class="card">
       <div class="card-title">存储清爽度</div>
       <div class="storage">
@@ -116,9 +119,7 @@
         <div class="msi"><span>下次清理</span><b id="msNext">-</b></div>
       </div>
     </div>
-
   </section>
-
   <section class="page" id="p-whitelist">
     <div class="card">
       <div class="card-title">清理白名单</div>
@@ -130,7 +131,7 @@
         <button class="btn btn-sm" onclick="wlAdd()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>添加</button>
       </div>
       <div id="wlList"><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div></div>
-      <div class="btnrow">
+<div class="btnrow wl-actions">
         <button class="btn btn-sm" onclick="wlAll(1)">全选预设</button>
         <button class="btn btn-sm" onclick="wlAll(0)">清空预设</button>
         <button class="btn btn-primary btn-sm" onclick="saveWhitelist()"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>保存</button>
@@ -138,7 +139,6 @@
       <div id="wlMsg" class="msg"></div>
     </div>
   </section>
-
   <section class="page" id="p-config">
     <div class="card">
       <div class="card-title">定时清理</div>
@@ -176,11 +176,9 @@
       <input type="file" id="restoreFile" accept=".conf,.txt,text/plain" hidden onchange="restoreCfg(this)">
       <div id="cfgMsg" class="msg"></div>
     </div>
-
   </section>
-
   <section class="page" id="p-log">
-    <div class="card">
+    <div class="log-bar">
       <div class="tools">
         <span class="stat-inline">清理 <b id="logN">-</b> 次</span>
         <span class="stat-inline">释放 <b id="logF">-</b></span>
@@ -215,15 +213,16 @@
         <input id="lq" class="input" placeholder="搜索关键字" onkeydown="if(event.key==='Enter')loadLog()">
         <button class="btn btn-sm" onclick="loadLog()"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>筛选</button>
       </div>
+      </div>
+      <div class="card">
       <div class="log" id="logView"><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line"></div></div>
     </div>
   </section>
-
   <footer class="ft">System Junk Cleaner · MIT License</footer>
 </div>
 <div class="toast" id="toast"></div>
-<script src="glass-gl.js?v=332"></script>
-<script src="liquid-glass.js?v=332"></script>
-<script src="app.js?v=332"></script>
+<script src="glass-gl.js?v=343"></script>
+<script src="liquid-glass.js?v=343"></script>
+<script src="app.js?v=343"></script>
 </body>
 </html>
