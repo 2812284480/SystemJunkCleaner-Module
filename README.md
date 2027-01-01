@@ -49,7 +49,7 @@
 
 ## 安装
 
-1. 下载 `SystemJunkCleaner-v2-a15.zip`
+1. 下载 `SystemJunkCleaner-v2-a16.zip`
 2. 在 **APatch / Magisk** 中刷入该 zip
 3. 重启后自动生效（Web 界面开机自启）
 

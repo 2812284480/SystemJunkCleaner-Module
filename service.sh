@@ -1,6 +1,5 @@
 #!/system/bin/sh
 MODDIR=${0%/*}
-STAMP="$MODDIR/.last_run"
 # 自动检测 busybox (兼容 APatch/Magisk/系统, v2-a10)
 BUSYBOX=""
 for b in /data/adb/ap/bin/busybox /data/adb/magisk/busybox /system/bin/busybox /system/xbin/busybox; do
@@ -34,10 +33,6 @@ sleep 1
 [ -x "$BUSYBOX" ] && "$BUSYBOX" httpd -p 127.0.0.1:$PORT -h "$MODDIR/web" > /dev/null 2>&1 &
 dlog "SERVICE|httpd|started|port=$PORT"
 
-# 开机清理 (后台执行, 不阻塞 Web)
-sh "$MODDIR/cleanup.sh" >/dev/null 2>&1 &
-date +%s > "$STAMP"
-dlog "SERVICE|boot_clean|launched"
 
 # 定时清理守护 (CLEAN_TIME 每日定时 / CLEAN_HOURS 间隔)
 cat > "$MODDIR/daily.sh" << "DAEMON"

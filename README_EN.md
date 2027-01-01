@@ -49,7 +49,7 @@
 
 ## Install
 
-1. Download `SystemJunkCleaner-v2-a15.zip`
+1. Download `SystemJunkCleaner-v2-a16.zip`
 2. Flash it in **APatch / Magisk**
 3. Reboot; the web UI auto-starts
 
