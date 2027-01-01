@@ -45,11 +45,11 @@
 - 🔍 **Deep scan**: app caches / WebView / Tencent apps / logs / recycle bins
 - 📊 **Stats & logs**: cleaning history chart + structured logs (filter / highlight / export)
 - 🛡️ **Safety**: `is_unsafe` dangerous-path interception + strict `ADD_DIR` validation + atomic lock
-- 🧹 **Pleasant interaction**: system vibration + sound + "freshness" water tank
+- 🧹 **Clean interface**: flat Web UI with a freshness progress bar; keeps all cleaning, whitelist, schedule and log features
 
 ## Install
 
-1. Download `SystemJunkCleaner-v2-a14.zip`
+1. Download `SystemJunkCleaner-v2-a15.zip`
 2. Flash it in **APatch / Magisk**
 3. Reboot; the web UI auto-starts
 
