@@ -206,27 +206,25 @@ phase "tmp_files"
 # ===== 并行扫描: 5 组独立 du 同时执行 (v2-a6 优化: 腾讯/WebView 并入批量) =====
 SCAN_D=/data/local/tmp/.scleaner_scan.$$
 mkdir -p "$SCAN_D" 2>/dev/null
+SCAN_JOBS=8
 # v2-a8: 合并 sdc/sdcf/wv 为一组 du (减少并发进程, 降瞬时内存)
 # v2-a12: RES_PROTECT=1(默认)时 sc 组跳过 files/Cache、files/cache (资源保护, 白 du)
 # v2-a14: GAME_PROTECT 细粒度保护移至 collect 层 (非游戏缓存恢复清理); sc 组恢复仅受 RES_PROTECT 控制
 if [ "${RES_PROTECT:-1}" != "0" ]; then
-  ( du -sk /sdcard/Android/data/*/cache /data/user/0/*/app_webview/Default/Cache /data/user/0/*/app_webview/Default/Code\ Cache /data/user/0/*/app_webview/Default/GPUCache 2>/dev/null > "$SCAN_D/sc" ) &
+  ( printf '%s\0' /sdcard/Android/data/*/cache /data/user/0/*/app_webview/Default/Cache /data/user/0/*/app_webview/Default/Code\ Cache /data/user/0/*/app_webview/Default/GPUCache | xargs -0 -P "$SCAN_JOBS" -n 8 du -sk 2>/dev/null > "$SCAN_D/sc" ) &
 else
-  ( du -sk /sdcard/Android/data/*/cache /sdcard/Android/data/*/files/Cache /sdcard/Android/data/*/files/cache /data/user/0/*/app_webview/Default/Cache /data/user/0/*/app_webview/Default/Code\ Cache /data/user/0/*/app_webview/Default/GPUCache 2>/dev/null > "$SCAN_D/sc" ) &
+  ( printf '%s\0' /sdcard/Android/data/*/cache /sdcard/Android/data/*/files/Cache /sdcard/Android/data/*/files/cache /data/user/0/*/app_webview/Default/Cache /data/user/0/*/app_webview/Default/Code\ Cache /data/user/0/*/app_webview/Default/GPUCache | xargs -0 -P "$SCAN_JOBS" -n 8 du -sk 2>/dev/null > "$SCAN_D/sc" ) &
 fi
 SCAN_CACHE=/data/local/tmp/.scleaner_deep_cache
 if [ -f "$SCAN_CACHE" ] && [ $(( $(date +%s) - $(stat -c %Y "$SCAN_CACHE" 2>/dev/null || echo 0) )) -lt 1800 ]; then
   log "DEEP|hit|cached=$(wc -l < "$SCAN_CACHE" 2>/dev/null || echo 0)"
-  # v2-a6: 缓存命中 du 拆 2 组并行 (大缓存减半耗时)
-  ( : > "$SCAN_D/deep"
-    awk 'NR%2==1' "$SCAN_CACHE" | while IFS= read -r dd; do [ -d "$dd" ] && printf '%s\0' "$dd"; done | xargs -0 du -sk 2>/dev/null | awk '$1>4' > "$SCAN_D/deep1" &
-    awk 'NR%2==0' "$SCAN_CACHE" | while IFS= read -r dd; do [ -d "$dd" ] && printf '%s\0' "$dd"; done | xargs -0 du -sk 2>/dev/null | awk '$1>4' > "$SCAN_D/deep2" &
-    wait; cat "$SCAN_D/deep1" "$SCAN_D/deep2" > "$SCAN_D/deep" ) &
+  # 缓存命中: 整个列表交给 xargs 并行 du
+  ( while IFS= read -r dd; do [ -d "$dd" ] && printf '%s\0' "$dd"; done < "$SCAN_CACHE" | xargs -0 -P "$SCAN_JOBS" -n 8 du -sk 2>/dev/null | awk '$1>4' > "$SCAN_D/deep" ) &
 else
   log "DEEP|cold|full_rescan"
   # v2-a6: 冷扫拆 user_0 / user_de_0 两组并行
-  ( ( find /data/user/0/* -maxdepth 3 \( -name databases -o -name shared_prefs -o -name no_backup -o -name app_font -o -name app_webview -o -name app_textures -o -name auth_cache \) -prune -o -type d \( -iname "*cache*" -o -iname "temp" -o -iname "tmp" -o -iname "*xlog*" -o -iname "*thumb*" -o -iname "*trash*" -o -iname "*spool*" -o -iname "*blob*" \) -exec du -sk {} + 2>/dev/null | awk '$1>4' > "$SCAN_D/deep1" ) &
-    ( find /data/user_de/0/* -maxdepth 3 \( -name databases -o -name shared_prefs -o -name no_backup -o -name app_font -o -name app_webview -o -name app_textures -o -name auth_cache \) -prune -o -type d \( -iname "*cache*" -o -iname "temp" -o -iname "tmp" -o -iname "*xlog*" -o -iname "*thumb*" -o -iname "*trash*" -o -iname "*spool*" -o -iname "*blob*" \) -exec du -sk {} + 2>/dev/null | awk '$1>4' > "$SCAN_D/deep2" ) &
+  ( ( find /data/user/0/* -maxdepth 3 \( -name databases -o -name shared_prefs -o -name no_backup -o -name app_font -o -name app_webview -o -name app_textures -o -name auth_cache \) -prune -o -type d \( -iname "*cache*" -o -iname "temp" -o -iname "tmp" -o -iname "*xlog*" -o -iname "*thumb*" -o -iname "*trash*" -o -iname "*spool*" -o -iname "*blob*" \) -print0 2>/dev/null | xargs -0 -P "$SCAN_JOBS" -n 8 du -sk 2>/dev/null | awk '$1>4' > "$SCAN_D/deep1" ) &
+    ( find /data/user_de/0/* -maxdepth 3 \( -name databases -o -name shared_prefs -o -name no_backup -o -name app_font -o -name app_webview -o -name app_textures -o -name auth_cache \) -prune -o -type d \( -iname "*cache*" -o -iname "temp" -o -iname "tmp" -o -iname "*xlog*" -o -iname "*thumb*" -o -iname "*trash*" -o -iname "*spool*" -o -iname "*blob*" \) -print0 2>/dev/null | xargs -0 -P "$SCAN_JOBS" -n 8 du -sk 2>/dev/null | awk '$1>4' > "$SCAN_D/deep2" ) &
     wait; cat "$SCAN_D/deep1" "$SCAN_D/deep2" > "$SCAN_D/deep"
     awk '{$1="";sub(/^ /,"");print}' "$SCAN_D/deep" > "$SCAN_CACHE" ) &
 fi
@@ -234,7 +232,7 @@ fi
 if [ "${RES_PROTECT:-1}" != "0" ]; then
   : > "$SCAN_D/sp"  # 空文件, collect 直接跳过
 else
-  ( du -sk /data/user/0/*/files/liteapp /data/user/0/*/files/*/liteapp /data/user/0/*/files/uncompressed_* /data/user/0/*/MicroMsg/flutter/* /data/user/0/*/files/public/* /data/user_de/0/*/files/liteapp /data/user_de/0/*/files/public/* 2>/dev/null > "$SCAN_D/sp" ) &
+  ( printf '%s\0' /data/user/0/*/files/liteapp /data/user/0/*/files/*/liteapp /data/user/0/*/files/uncompressed_* /data/user/0/*/MicroMsg/flutter/* /data/user/0/*/files/public/* /data/user_de/0/*/files/liteapp /data/user_de/0/*/files/public/* | xargs -0 -P "$SCAN_JOBS" -n 8 du -sk 2>/dev/null > "$SCAN_D/sp" ) &
 fi
 wait
 # v2-a8: 扫描摘要 (各组找到的>4KB目录数)
