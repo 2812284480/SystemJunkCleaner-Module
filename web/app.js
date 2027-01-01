@@ -615,7 +615,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)ov()
     var t=e.target;var el=t&&t.closest?t.closest(".lg-glass"):null;
     if(!el)return;
     lightEl(el,e);
-    addRipple(el,e);
+    if(!el.classList.contains("tabs"))addRipple(el,e);
   },{passive:true});
   ["pointerup","pointercancel","touchend"].forEach(function(ev){
     document.addEventListener(ev,function(){
