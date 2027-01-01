@@ -10,12 +10,12 @@
 
 <p align="center">
   <strong>Whitelist-based Android junk cleaner</strong> —— an <strong>APatch / Magisk</strong> root-level cleaning module<br>
-  Fast parallel cleaning · Local Web management · Scheduled daemon · Log diagnostics · Open source (MIT)
+  Parallel cleaning · Local Web management · Scheduled daemon · Log diagnostics · Open source (MIT)
 </p>
 
 ---
 
-**🌐 Language / 语言**: English | [**中文**](./README.md)
+**Language / 语言**: English | [中文](./README.md)
 
 > This module was AI-assisted: the core scripts, web frontend, and algorithms were written by AI and manually tested before release.
 
@@ -35,17 +35,19 @@
 
 ## Features
 
-- ⚡ **Fast cleaning**: parallel scanning + deep-scan cache + batch deletion (~1s for 200 items)
-- 🌐 **Web management UI**: local `http://127.0.0.1:8899`, no app needed
-- ⏰ **Scheduled cleaning**: daily at a fixed time (`CLEAN_TIME`) or at an interval (`CLEAN_HOURS`)
-- 🔒 **Whitelist protection**: `EXCLUDE_DIR` protected paths; `.auth_cache` (WeChat etc.) never cleared
-- 📦 **Resource protection**: re-downloadable resource dirs such as `files/public` (WeChat resource packs), `liteapp` (mini programs), disk image caches and compiled caches are **kept by default** (`RES_PROTECT=1`)
-- 🎮 **Game protection**: precise per-package game protection (7 preset vendors + custom `GAME_LIST`); game caches and ShaderCache / obb stay untouched while non-game caches are cleaned normally (`GAME_PROTECT=1`)
-- 📏 **Large-file protection**: files larger than `MAX_FILE_KB` (default 10MB) are never deleted, preventing accidental removal of resource files
-- 🔍 **Deep scan**: app caches / WebView / Tencent apps / logs / recycle bins
-- 📊 **Stats & logs**: cleaning history chart + structured logs (filter / highlight / export)
-- 🛡️ **Safety**: `is_unsafe` dangerous-path interception + strict `ADD_DIR` validation + atomic lock
-- 🧹 **Clean interface**: flat Web UI with a freshness progress bar; keeps all cleaning, whitelist, schedule and log features
+- **Fast cleaning**: parallel scanning + deep-scan cache + batch deletion (~1s for 200 items)
+- **Local Web management UI**: `http://127.0.0.1:8899`, no app needed
+- **Liquid glass UI**: SVG `feDisplacementMap` refraction, milky translucent fill, highlight rim, inner glow and edge dispersion; dark / light themes, zoom-fade page transitions and circular theme-switch animation
+- **UI performance**: refraction maps cached by size, no map rebuild on button press, idle-scheduled glass building; long-press the header title to toggle a performance debug panel (FPS / long frames / map build time)
+- **Scheduled cleaning**: daily at a fixed time (`CLEAN_TIME`) or at an interval (`CLEAN_HOURS`); clock with live second hand, current time and countdown ring
+- **No auto-clean on boot**: boot only starts the Web service and scheduled daemon, no immediate cleanup (since v2-a16)
+- **Whitelist protection**: `EXCLUDE_DIR` protected paths; `.auth_cache` (WeChat etc.) never cleared
+- **Resource protection**: re-downloadable resource dirs such as `files/public` (WeChat resource packs), `liteapp` (mini programs), disk image caches and compiled caches are kept by default (`RES_PROTECT=1`)
+- **Game protection**: precise per-package game protection (7 preset vendors + custom `GAME_LIST`); game caches and ShaderCache / obb stay untouched while non-game caches are cleaned normally (`GAME_PROTECT=1`)
+- **Large-file protection**: files larger than `MAX_FILE_KB` (default 10MB) are never deleted, preventing accidental removal of resource files
+- **Deep scan**: app caches / WebView / Tencent apps / logs / recycle bins
+- **Stats & logs**: storage freshness ring, module status grid, structured logs (filter / highlight / export)
+- **Safety**: `is_unsafe` dangerous-path interception + strict `ADD_DIR` validation + atomic lock
 
 ## Install
 
@@ -59,7 +61,7 @@
 
 ### Web UI
 
-Open `http://127.0.0.1:8899` in a browser (or tap the module's "Run" button in APatch).
+Open `http://127.0.0.1:8899` in a browser (or tap the module's "Run" button in APatch). The UI has five pages: Clean, Stats, Whitelist, Config and Logs; the theme button in the top-right switches dark / light mode; long-press the header title for about 0.6s to toggle the performance debug panel.
 
 ### CLI (root shell)
 
@@ -99,8 +101,8 @@ GAME_LIST=com.your.game # custom game list (multi-line, appended to presets; * w
 
 - Clean log: `cleaner.log` (structured: CLEAN/SCAN/DONE/PHASE/WARN/ERR)
 - Daemon log: `daemon.log` (scheduling / config changes)
-- Web log page: type filter + keyword search + highlight + 📋 copy
-- One-click diagnostics: 📦 export on the log page, or `diag.cgi`
+- Web log page: type filter + keyword search + highlight + copy
+- One-click diagnostics: export on the log page, or `diag.cgi`
 
 ## File Layout
 
@@ -108,13 +110,13 @@ GAME_LIST=com.your.game # custom game list (multi-line, appended to presets; * w
 /data/adb/modules/system_junk_cleaner/
 ├── module.prop       # module info
 ├── cleanup.sh        # cleaning engine (core)
-├── service.sh        # boot auto-start + web + daemon
+├── service.sh        # boot auto-start web + scheduled daemon (no auto clean)
 ├── daily.sh          # scheduled daemon
 ├── system/bin/sclean # CLI entry
 ├── action.sh         # APatch "run" button
 └── web/              # Web management UI (index.html + CGI)
     ├── cgi-bin/status.cgi / clean.cgi / config.cgi / history.cgi / log.cgi / diag.cgi
-    └── index.html / app.js / style.css
+    └── index.html / app.js / style.css / liquid-glass.js
 ```
 
 ## Compatibility
@@ -122,6 +124,7 @@ GAME_LIST=com.your.game # custom game list (multi-line, appended to presets; * w
 - Tested: OnePlus PKR110 · Android 17 (SDK 37) · APatch
 - Works on Magisk and most Android versions in principle (Android 16+ notifications need `su 2000`)
 - Dependencies: `nsenter`, `busybox httpd` (bundled by APatch / Magisk / system)
+- Liquid glass refraction needs a Chromium-based browser with `backdrop-filter: url()` support (Chrome / Via / system WebView); other browsers fall back to regular frosted glass
 
 ## License
 
@@ -129,6 +132,6 @@ Released under the **MIT** license. Free to use, modify, and redistribute. See `
 
 ## Community & Collaboration
 
-- 💖 **Free & clean**: completely free, no ads, no network calls, no tracking. May every Android device stay "fresh as new".
-- 🤖 **About AI collaboration**: the code was written by AI and published open-source. Review, modify, and improve it; contributions are welcome.
-- 💬 **QQ group**: `429260149`
+- **Free & clean**: completely free, no ads, no network calls, no tracking. May every Android device stay "fresh as new".
+- **About AI collaboration**: the code was written by AI and published open-source. Review, modify, and improve it; contributions are welcome.
+- **QQ group**: `429260149`
