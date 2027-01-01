@@ -9,10 +9,11 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>系统垃圾清理</title>
-<link rel="stylesheet" href="style.css?v=300">
+<link rel="stylesheet" href="style.css?v=318">
 <script>if(localStorage.getItem("sc_theme")==="light"){document.documentElement.setAttribute("data-theme","light");}</script>
 </head>
 <body>
+<div class="bg-aurora" aria-hidden="true"></div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
 <symbol id="i-clean" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol>
 <symbol id="i-stats" viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></symbol>
@@ -63,28 +64,41 @@
   </nav>
 
   <section class="page on" id="p-clean">
-    <div class="card">
+    <div class="card clean-hero">
+      <div class="card-title">清理模式</div>
       <div class="mode-wrap">
-        <button class="mode-btn test" onclick="selectMode(1)"><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg><span class="label">试运行</span><span class="desc">只扫描，不删除</span></button>
-        <button class="mode-btn clean" onclick="selectMode(0)"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg><span class="label">清理</span><span class="desc">删除缓存文件</span></button>
+        <button class="mode-btn test" onclick="selectMode(1)">
+          <span class="mode-ico"><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg></span>
+          <span class="label">试运行</span>
+          <span class="desc">只扫描，不删除</span>
+        </button>
+        <button class="mode-btn clean" onclick="selectMode(0)">
+          <span class="mode-ico"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></span>
+          <span class="label">清理</span>
+          <span class="desc">删除缓存文件</span>
+        </button>
       </div>
       <button class="btn btn-primary btn-go" id="goBtn" onclick="run()"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span id="goText">开始清理</span></button>
       <div class="clean-anim" id="cleanAnim" hidden><span class="spinner" aria-hidden="true"></span><span id="caText">正在清理…</span></div>
       <div class="hint" id="modeHint">请选择清理模式</div>
+    </div>
+    <div class="card" id="resCard" hidden>
+      <div class="card-title">清理结果</div>
       <div class="res" id="res"></div>
     </div>
   </section>
 
   <section class="page" id="p-stats">
     <div class="card">
-      <div class="card-title">清理统计</div>
-      <div id="dayList"><div class="sk sk-chart"></div></div>
-    </div>
-    <div class="card">
       <div class="card-title">存储清爽度</div>
       <div class="storage">
-        <div class="storage-top"><span class="storage-pct" id="stPct">--</span><span class="hint-inline">可用占比</span></div>
-        <div class="bar"><div class="bar-fill" id="stBar" style="width:0"></div></div>
+        <div class="storage-ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-bg" cx="60" cy="60" r="50"/>
+            <circle class="ring-fg" id="stRing" cx="60" cy="60" r="50"/>
+          </svg>
+          <div class="ring-center"><b id="stPct">--</b><span>可用</span></div>
+        </div>
         <div class="storage-rows">
           <div class="kv"><span>已用</span><b id="stUsed">-</b></div>
           <div class="kv"><span>可用</span><b id="stFree">-</b></div>
@@ -103,6 +117,7 @@
         <div class="msi"><span>下次清理</span><b id="msNext">-</b></div>
       </div>
     </div>
+
   </section>
 
   <section class="page" id="p-whitelist">
@@ -130,26 +145,30 @@
       <div class="card-title">定时清理</div>
       <div class="clock-box" id="clockBox">
         <svg id="clockFace" viewBox="0 0 240 240">
-          <circle cx="120" cy="120" r="100" fill="var(--surface2)"/>
+          <circle class="clock-bg" cx="120" cy="120" r="100"/>
         </svg>
         <div class="clock-center"><div class="clock-time" id="clockTime">--:--</div><div class="clock-sub">每日定时</div></div>
       </div>
+      <div class="clock-now" id="clockNow">现在 --:--:--</div>
       <div class="hint">拖动指针选择小时和分钟</div>
-      <div class="row-center">
-        <span class="hint-inline">间隔</span>
+      <div class="schedule-row">
+        <span class="field-label">间隔</span>
         <select id="ctHours" class="select">
           <option value="6">6 小时</option><option value="12">12 小时</option><option value="24" selected>24 小时</option><option value="48">48 小时</option>
         </select>
-        <button class="btn btn-primary btn-sm" onclick="saveSchedule()"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>保存</button>
-        <button class="btn btn-sm" onclick="clearSchedule()"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg>清除</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn btn-primary" onclick="saveSchedule()"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>保存定时</button>
+        <button class="btn" onclick="clearSchedule()"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg>清除每日定时</button>
       </div>
       <div class="hint">设置每日时间后按点执行；清除后按间隔执行</div>
-      <div id="nextClean" class="hint next-clean">下次清理：--</div>
+      <div id="nextClean" class="next-pill">下次清理：--</div>
     </div>
     <div class="card">
       <div class="card-title">配置文件</div>
+      <div class="hint-inline cfg-note">直接编辑模块配置文件，每行一项</div>
       <textarea class="ta" id="cfg" spellcheck="false"></textarea>
-      <div class="btnrow">
+      <div class="btnrow grid4">
         <button class="btn btn-sm" onclick="loadCfg()"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>刷新</button>
         <button class="btn btn-sm" onclick="backupCfg()"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>备份</button>
         <button class="btn btn-sm" onclick="document.getElementById('restoreFile').click()"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>恢复</button>
@@ -158,6 +177,7 @@
       <input type="file" id="restoreFile" accept=".conf,.txt,text/plain" hidden onchange="restoreCfg(this)">
       <div id="cfgMsg" class="msg"></div>
     </div>
+
   </section>
 
   <section class="page" id="p-log">
@@ -203,6 +223,7 @@
   <footer class="ft">System Junk Cleaner · MIT License</footer>
 </div>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=300"></script>
+<script src="liquid-glass.js?v=318"></script>
+<script src="app.js?v=318"></script>
 </body>
 </html>
