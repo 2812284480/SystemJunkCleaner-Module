@@ -28,16 +28,47 @@
     filter.setAttribute('colorInterpolationFilters','sRGB');
     var feImage=document.createElementNS(SVGNS,'feImage');
     feImage.setAttribute('preserveAspectRatio','none');
-    var feDisp=document.createElementNS(SVGNS,'feDisplacementMap');
-    feDisp.setAttribute('in','SourceGraphic');
-    feDisp.setAttribute('in2',fid+'_map');
-    feDisp.setAttribute('xChannelSelector','R');
-    feDisp.setAttribute('yChannelSelector','G');
-    filter.appendChild(feImage);filter.appendChild(feDisp);
+    feImage.setAttribute('result',fid+'_map');
+    function mkDisp(mul,result){
+      var d=document.createElementNS(SVGNS,'feDisplacementMap');
+      d.setAttribute('in','SourceGraphic');
+      d.setAttribute('in2',fid+'_map');
+      d.setAttribute('xChannelSelector','R');
+      d.setAttribute('yChannelSelector','G');
+      d.setAttribute('scale','0');
+      d.setAttribute('result',result);
+      return d;
+    }
+    function mkMask(inp,vals,result){
+      var m=document.createElementNS(SVGNS,'feColorMatrix');
+      m.setAttribute('in',inp);
+      m.setAttribute('type','matrix');
+      m.setAttribute('values',vals);
+      m.setAttribute('result',result);
+      return m;
+    }
+    function mkBlend(a,b,result){
+      var bl=document.createElementNS(SVGNS,'feBlend');
+      bl.setAttribute('mode','screen');
+      bl.setAttribute('in',a);bl.setAttribute('in2',b);
+      if(result)bl.setAttribute('result',result);
+      return bl;
+    }
+    var dR=mkDisp(0.94,'dR'), dG=mkDisp(1,'dG'), dB=mkDisp(1.06,'dB');
+    filter.appendChild(feImage);
+    filter.appendChild(dR);
+    filter.appendChild(mkMask('dR','1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0','cR'));
+    filter.appendChild(dG);
+    filter.appendChild(mkMask('dG','0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0','cG'));
+    filter.appendChild(dB);
+    filter.appendChild(mkMask('dB','0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0','cB'));
+    filter.appendChild(mkBlend('cR','cG','rg'));
+    filter.appendChild(mkBlend('rg','cB',null));
+    var disps=[[dR,0.94],[dG,1],[dB,1.06]];
     svg.appendChild(filter);document.body.appendChild(svg);
 
     var timer=0, lastW=0, lastH=0, baseScale=1, strength=1;
-    function applyScale(){feDisp.setAttribute('scale',String(baseScale*strength));}
+    function applyScale(){for(var i=0;i<disps.length;i++)disps[i][0].setAttribute('scale',String(baseScale*strength*disps[i][1]));}
     function build(w,h){
       var W=w,H=h;
       if(W===undefined){W=el.offsetWidth;H=el.offsetHeight;}
@@ -83,7 +114,7 @@
       feImage.setAttributeNS(XLINK,'href',c.url);
       baseScale=c.scale;
       applyScale();
-      var bf="url(#"+fid+"_filter) blur(2px) contrast(1.15) brightness(1.06) saturate(1.3)";
+      var bf="url(#"+fid+"_filter) blur(1px) contrast(1.12) brightness(1.06) saturate(1.35)";
       el.style.backdropFilter=bf;
       el.style.webkitBackdropFilter=bf;
     }
@@ -155,7 +186,7 @@
       if(els[i].classList.contains('lg-ready'))continue;
       els[i].classList.add('lg-ready');
       els[i].classList.add('lg-glass');
-      if(!useGL)queue.push(els[i]);
+      queue.push(els[i]);
     }
     var jels=document.querySelectorAll('.btn,.tab,.mode-btn,.wl-item');
     for(var j=0;j<jels.length;j++){
@@ -163,7 +194,6 @@
       jels[j].classList.add('lg-jelly');
       bindJelly(jels[j]);
     }
-    if(useGL)return;
     for(var k=0;k<queue.length;k++){queue[k]._w=queue[k].offsetWidth;queue[k]._h=queue[k].offsetHeight;}
     if(drainScheduled)drain();else scheduleDrain();
   }
@@ -178,5 +208,5 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
   else init();
   window.__lgInit=init;
-  window.__lgStats=function(){return {glass:useGL?document.querySelectorAll(".lg-glass").length:glassList.length,maps:Object.keys(mapCache).length,builds:buildCount,lastMs:lastBuildMs};};
+  window.__lgStats=function(){return {glass:document.querySelectorAll(".lg-glass").length,maps:Object.keys(mapCache).length,builds:buildCount,lastMs:lastBuildMs};};
 })();

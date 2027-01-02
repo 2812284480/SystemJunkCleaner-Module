@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>系统垃圾清理</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=343">
+<link rel="stylesheet" href="style.css?v=356">
 <script>if(localStorage.getItem("sc_theme")==="light"){document.documentElement.setAttribute("data-theme","light");}</script>
 </head>
 <body>
@@ -34,6 +34,9 @@
 <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3"/><circle cx="11" cy="11" r="4"/><path d="M19 19l-3.5-3.5"/></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
 <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-tool" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V5h6v3"/><path d="M4 13h16"/><path d="M10.5 13v3h3v-3"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5v.5"/></symbol>
 </svg>
 <div class="wrap">
   <header class="head">
@@ -44,7 +47,10 @@
         <div class="sub">System Cleaner</div>
       </div>
     </div>
-    <button class="theme-switch" id="thBtn" onclick="toggleTheme()" aria-label="切换主题"><span class="ts-stars"><i></i><i></i><i></i></span><span class="ts-cloud"></span><span class="ts-orb"></span></button>
+    <div class="head-actions">
+      <button class="tool-btn" id="toolBtn" onclick="openTool()" aria-label="工具箱"><svg class="ic" aria-hidden="true"><use href="#i-tool"/></svg></button>
+      <button class="theme-switch" id="thBtn" onclick="toggleTheme()" aria-label="切换主题"><span class="ts-stars"><i></i><i></i><i></i></span><span class="ts-cloud"></span><span class="ts-orb"></span></button>
+    </div>
   </header>
   <div class="stats">
     <div class="stat"><div class="stat-v" id="lastClean">-</div><div class="stat-l">上次清理</div></div>
@@ -168,7 +174,7 @@
       <div class="hint-inline cfg-note">直接编辑模块配置文件，每行一项</div>
       <textarea class="ta" id="cfg" spellcheck="false"></textarea>
       <div class="btnrow grid4">
-        <button class="btn btn-sm" onclick="loadCfg()"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>刷新</button>
+        <button class="btn btn-sm btn-refresh" onclick="refreshCfg(this)" aria-label="刷新" title="刷新"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></button>
         <button class="btn btn-sm" onclick="backupCfg()"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>备份</button>
         <button class="btn btn-sm" onclick="document.getElementById('restoreFile').click()"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>恢复</button>
         <button class="btn btn-primary btn-sm" onclick="saveCfg()"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>保存</button>
@@ -190,7 +196,7 @@
         <select id="ln" class="select" onchange="loadLog()">
           <option value="20">20 行</option><option value="50" selected>50 行</option><option value="100">100 行</option>
         </select>
-        <button class="btn btn-sm" onclick="loadLog()"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>刷新</button>
+        <button class="btn btn-sm btn-refresh" onclick="refreshLog(this)" aria-label="刷新" title="刷新"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></button>
         <button class="btn btn-sm" onclick="clearLog()"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>清空</button>
         <button class="btn btn-sm" onclick="copyLog()"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>复制</button>
         <button class="btn btn-sm" onclick="exportDiag()"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>导出</button>
@@ -218,11 +224,36 @@
       <div class="log" id="logView"><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line"></div></div>
     </div>
   </section>
+  <section class="tool-page" id="p-tool" aria-hidden="true">
+    <div class="tool-inner">
+      <div class="tool-head">
+        <button class="tool-back" onclick="closeTool()" aria-label="返回"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
+        <div class="tool-title">工具箱</div>
+        <button class="btn btn-sm btn-refresh" onclick="refreshTapps(this)" aria-label="刷新" title="刷新"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+      </div>
+      <div class="card">
+        <div class="tapp-head">
+          <button class="tapp-tab" id="tappTab" onclick="toggleTappTab()" aria-expanded="false" aria-controls="tappBody">
+            <span class="tapp-tab-title">腾讯游戏临时目录</span>
+            <span class="tapp-tab-sum" id="tappSummary">加载中…</span>
+            <svg class="ic tapp-tab-arrow" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="tapp-icon-btn" onclick="toggleTappInfo()" aria-label="说明" title="说明"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></button>
+          <button class="tapp-icon-btn" id="tallBtn" onclick="cleanAllTapps()" aria-label="全部清理" title="全部清理"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>
+        </div>
+        <div class="tapp-hint" id="tappHint" hidden>清理各应用 <code>files/ano_tmp</code> 目录，连目录一起删除，游戏下次启动会重建</div>
+        <div class="tapp-body" id="tappBody">
+          <div id="tappList"><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
   <footer class="ft">System Junk Cleaner · MIT License</footer>
 </div>
 <div class="toast" id="toast"></div>
-<script src="glass-gl.js?v=343"></script>
-<script src="liquid-glass.js?v=343"></script>
-<script src="app.js?v=343"></script>
+<script src="glass-gl.js?v=356"></script>
+<script src="liquid-glass.js?v=356"></script>
+<script src="dots-bg.js?v=356"></script>
+<script src="app.js?v=356"></script>
 </body>
 </html>

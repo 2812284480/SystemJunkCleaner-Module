@@ -634,3 +634,55 @@ html.gl-on body{background:#08080a}
 @keyframes pageFade{from{opacity:0}to{opacity:1}}
 .tab-ind{transition:transform .45s cubic-bezier(.3,1.35,.4,1),background .3s,box-shadow .3s,border-color .3s}
 #logView,#wlList{content-visibility:auto;contain-intrinsic-size:auto 420px}
+
+/* ===== 工具箱按钮与滑入页 ===== */
+.head-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.tool-btn{width:30px;height:30px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;cursor:pointer;color:var(--text);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 8px rgba(0,0,0,.3);-webkit-tap-highlight-color:transparent;transition:transform .2s ease,background .3s}
+.tool-btn:active{transform:scale(.92)}
+.tool-btn .ic{width:16px;height:16px}
+[data-theme="light"] .tool-btn{background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.42));box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 8px rgba(90,70,40,.12);color:#4a3826}
+.tool-page{position:fixed;inset:0;z-index:60;overflow-y:auto;padding:14px 16px 40px;background:rgba(8,8,10,.78);transform:translateX(100%);opacity:0;visibility:hidden;transition:transform .34s cubic-bezier(.2,.8,.3,1),opacity .3s ease,visibility 0s linear .34s;will-change:transform;-webkit-overflow-scrolling:touch}
+html[data-theme="light"] .tool-page{background:rgba(247,245,240,.78)}
+html.tool-open .wrap > *:not(.tool-page){visibility:hidden}
+.tool-page.on{transform:none;opacity:1;visibility:visible;transition:transform .34s cubic-bezier(.2,.8,.3,1),opacity .3s ease,visibility 0s}
+html.tool-open,html.tool-open body{overflow:hidden}
+.tool-inner{max-width:448px;margin:0 auto}
+.tool-head{display:flex;align-items:center;gap:10px;padding:6px 0 14px}
+.tool-back{width:34px;height:34px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;cursor:pointer;color:var(--text);background:var(--surface2);transition:transform .2s ease}
+.tool-back:active{transform:scale(.92)}
+.tool-title{flex:1;font-size:var(--fs-lg);font-weight:600}
+.tapp-sum{font-size:var(--fs-sm);color:var(--text2);margin:10px 0 8px}
+.tapp-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;margin-bottom:8px;background:var(--surface2);cursor:pointer;transition:transform .16s ease,background .2s ease;-webkit-tap-highlight-color:transparent}
+.tapp-item:active{transform:scale(.98)}
+.tapp-item.busy{opacity:.55;pointer-events:none}
+.tapp-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.tapp-name{font-size:var(--fs-md);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tapp-pkg{font-size:11px;color:var(--text2);font-family:ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tapp-size{font-size:var(--fs-sm);font-variant-numeric:tabular-nums;color:var(--text2);flex-shrink:0}
+@media (prefers-reduced-motion:reduce){.tool-page,.tool-page.on{transition:none}}
+
+/* ===== 刷新按钮：仅图标 + 旋转缓停 ===== */
+.btn-refresh{width:34px;height:34px;padding:0;flex:0 0 34px;justify-content:center}
+.btnrow.grid4 .btn-refresh{width:auto;flex:0 0 auto;padding:0}
+.btn-refresh .ic{will-change:transform}
+.btn-refresh:disabled{opacity:1;cursor:default}
+
+/* ===== 点线粒子背景 ===== */
+#dots-bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;display:block}
+.wrap{position:relative;z-index:1}
+
+/* ===== 腾讯游戏临时目录：可折叠横式标签 ===== */
+.tapp-head{display:flex;align-items:center;gap:6px}
+.tapp-tab{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:0;border:0;background:transparent;color:var(--text);cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+.tapp-icon-btn{width:30px;height:30px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:transparent;color:var(--text2);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tapp-icon-btn:active{opacity:.6}
+.tapp-icon-btn:disabled{opacity:.35}
+.tapp-icon-btn .ic{width:16px;height:16px}
+.tapp-hint{margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--surface2);font-size:var(--fs-sm);color:var(--text2);line-height:1.5}
+#tappList{padding-top:10px}
+.tapp-tab-title{flex:1;min-width:0;font-size:var(--fs-md);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tapp-tab-sum{font-size:var(--fs-sm);color:var(--text2);flex-shrink:0;white-space:nowrap}
+.tapp-tab-arrow{width:16px;height:16px;flex-shrink:0;color:var(--text2);transition:transform .3s cubic-bezier(.2,.8,.3,1)}
+.tapp-tab.open .tapp-tab-arrow{transform:rotate(180deg)}
+.tapp-body{height:0;overflow:hidden;transition:height .3s cubic-bezier(.2,.8,.3,1)}
+@media (prefers-reduced-motion:reduce){.tapp-body{transition:none}.tapp-tab-arrow{transition:none}}

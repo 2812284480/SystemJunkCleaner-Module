@@ -531,8 +531,9 @@ async function loadLog(){
   var pd=fetch(url).then(function(r){return r.json();}).catch(function(){return null;});
   var ps=fetch("/cgi-bin/log.cgi?mode=stats").then(function(r){return r.json();}).catch(function(){return null;});
   var d=await pd;
-  if(d)document.getElementById("logView").innerHTML=hl(d.content||"");
-  else document.getElementById("logView").innerHTML='<div class="log-empty">加载失败</div>';
+  var lv=document.getElementById("logView");
+  var lh=d?hl(d.content||""):'<div class="log-empty">加载失败</div>';
+  if(lv._h!==lh){lv._h=lh;lv.innerHTML=lh;}
   var d2=await ps;
   if(d2){
     document.getElementById("logN").textContent=d2.total_clean||0;
@@ -574,6 +575,152 @@ async function clearLog(){
   if(!confirm("确定清空日志？"))return;
   try{var d=await(await fetch(tk("/cgi-bin/log.cgi?mode=clear"))).json();tt(d.msg||"已清空");loadLog();}catch(e){}
 }
+
+/* 工具箱：腾讯游戏 ano_tmp 清理 */
+var TAPP_NAMES={
+  "com.tencent.tmgp.sgame":"王者荣耀",
+  "com.tencent.tmgp.pubgmhd":"和平精英",
+  "com.tencent.tmgp.dfm":"三角洲行动",
+  "com.tencent.tmgp.codev":"无畏契约：源能行动",
+  "com.rekoo.pubgm":"PUBG MOBILE",
+  "com.tencent.tmgp.cod":"使命召唤手游",
+  "com.tencent.tmgp.cf":"穿越火线：枪战王者",
+  "com.tencent.tmgp.dnf":"地下城与勇士：起源",
+  "com.tencent.KiHan":"火影忍者",
+  "com.tencent.jkchess":"金铲铲之战",
+  "com.tencent.lolm":"英雄联盟手游",
+  "com.tencent.tmgp.speedmobile":"QQ飞车"
+};
+function tappName(p){return TAPP_NAMES[p]||p;}
+function openTool(){
+  var el=document.getElementById("p-tool");if(!el)return;
+  el.classList.add("on");el.setAttribute("aria-hidden","false");
+  document.documentElement.classList.add("tool-open");
+  loadTapps();
+}
+function toggleTappInfo(){
+  var h=document.getElementById("tappHint");if(!h)return;
+  h.hidden=!h.hidden;
+}
+function toggleTappTab(){
+  var tab=document.getElementById("tappTab"),body=document.getElementById("tappBody");
+  if(!tab||!body)return;
+  var open=!tab.classList.contains("open");
+  tab.classList.toggle("open",open);
+  tab.setAttribute("aria-expanded",open?"true":"false");
+  clearTimeout(body._t);
+  if(open){
+    body.style.height=body.scrollHeight+"px";
+    body._t=setTimeout(function(){if(tab.classList.contains("open"))body.style.height="auto";},340);
+  }else{
+    body.style.height=body.scrollHeight+"px";
+    void body.offsetHeight;
+    body.style.height="0px";
+    body._t=setTimeout(function(){if(!tab.classList.contains("open"))body.style.height="0px";},340);
+  }
+}
+function closeTool(){
+  var el=document.getElementById("p-tool");if(!el)return;
+  el.classList.remove("on");el.setAttribute("aria-hidden","true");
+  document.documentElement.classList.remove("tool-open");
+}
+function tappRowHtml(a){
+  var sz=Number(a.size_kb)||0;
+  return '<div class="tapp-item" data-pkg="'+esc(a.pkg)+'">'+
+    '<span class="tapp-main"><span class="tapp-name">'+esc(tappName(a.pkg))+'</span><code class="tapp-pkg">'+esc(a.pkg)+'</code></span>'+
+    '<span class="tapp-size">'+fs(sz)+'</span>'+
+  '</div>';
+}
+async function loadTapps(keepOld){
+  var list=document.getElementById("tappList");if(!list)return;
+  if(!keepOld)list.innerHTML='<div class="sk sk-row"></div><div class="sk sk-row"></div>';
+  var msg=document.getElementById("tappMsg");if(msg)msg.textContent="";
+  try{
+    var d=await(await fetch("/cgi-bin/tencent.cgi?mode=list")).json();
+    if(!d.ok)throw new Error(d.error||"读取失败");
+    var apps=(d.apps||[]).sort(function(a,b){return (Number(b.size_kb)||0)-(Number(a.size_kb)||0);});
+    var total=0;apps.forEach(function(a){total+=Number(a.size_kb)||0;});
+    var sum=document.getElementById("tappSummary");
+    if(sum)sum.textContent=apps.length?"可清理 "+apps.length+" 个应用，共 "+fs(total):"可清理 0 个应用";
+    var all=document.getElementById("tallBtn");if(all)all.disabled=!apps.length;
+    var html=apps.length?apps.map(tappRowHtml).join(""):'<div class="log-empty">没有找到含 ano_tmp 的应用</div>';
+    if(list._html!==html){
+      list._html=html;
+      list.innerHTML=html;
+      list.querySelectorAll(".tapp-item").forEach(function(it){
+        it.addEventListener("click",function(){cleanTapp(it.dataset.pkg,it);});
+      });
+    }
+  }catch(e){
+    var eh='<div class="log-empty">加载失败：'+esc((e&&e.message)||"网络错误")+'</div>';
+    list._html=eh;list.innerHTML=eh;
+  }
+}
+async function cleanTapp(pkg,rowEl){
+  if(rowEl&&rowEl.classList.contains("busy"))return;
+  if(rowEl)rowEl.classList.add("busy");
+  try{
+    var d=await(await fetch(tk("/cgi-bin/tencent.cgi?mode=clean&pkg="+encodeURIComponent(pkg)))).json();
+    if(!d.ok){tt("清理失败："+(d.error||"未知错误"));if(rowEl)rowEl.classList.remove("busy");return;}
+    tt("已清理 "+tappName(pkg)+"，释放 "+fs(d.freed_kb));
+  }catch(e){tt("清理失败");if(rowEl)rowEl.classList.remove("busy");return;}
+  loadTapps(true);
+}
+async function cleanAllTapps(){
+  var items=document.querySelectorAll("#tappList .tapp-item");
+  if(!items.length){tt("没有可清理的应用");return;}
+  var names=[];items.forEach(function(it){names.push(tappName(it.dataset.pkg));});
+  if(!confirm("确定清理以下 "+items.length+" 个应用的 ano_tmp？\n"+names.join("、")))return;
+  var all=document.getElementById("tallBtn");if(all)all.disabled=true;
+  var okn=0,fail=0,freed=0;
+  for(var i=0;i<items.length;i++){
+    var pkg=items[i].dataset.pkg;
+    items[i].classList.add("busy");
+    try{
+      var d=await(await fetch(tk("/cgi-bin/tencent.cgi?mode=clean&pkg="+encodeURIComponent(pkg)))).json();
+      if(d.ok){okn++;freed+=Number(d.freed_kb)||0;}else fail++;
+    }catch(e){fail++;}
+  }
+  tt("清理完成："+okn+" 个成功"+(fail?"，"+fail+" 个失败":"")+"，释放 "+fs(freed));
+  loadTapps(true);
+}
+
+/* 刷新按钮：图标旋转 + 缓停 */
+function spinBegin(btn){
+  if(!btn)return null;
+  var ic=btn.querySelector(".ic");if(!ic)return null;
+  btn.disabled=true;
+  if(ic._sp)ic._sp.cancel();
+  ic._sp=ic.animate([{transform:"rotate(0deg)"},{transform:"rotate(360deg)"}],{duration:900,iterations:Infinity,easing:"linear"});
+  return ic;
+}
+function spinEnd(btn){
+  if(!btn)return;
+  btn.disabled=false;
+  var ic=btn.querySelector(".ic");if(!ic||!ic._sp)return;
+  var m=new DOMMatrixReadOnly(getComputedStyle(ic).transform);
+  var a=Math.atan2(m.b,m.a)*180/Math.PI;if(a<0)a+=360;
+  ic._sp.cancel();ic._sp=null;
+  var end=Math.ceil((a+120)/360)*360;
+  ic.style.transform="rotate("+a+"deg)";
+  var dur=Math.max(260,(end-a)*0.9);
+  var fin=ic.animate([{transform:"rotate("+a+"deg)"},{transform:"rotate("+end+"deg)"}],{duration:dur,easing:"cubic-bezier(.2,.7,.3,1)"});
+  fin.onfinish=function(){ic.style.transform="";};
+}
+async function spinRun(btn,fn){
+  if(btn&&btn.disabled)return;
+  spinBegin(btn);
+  var t0=performance.now();
+  try{await fn();}
+  finally{
+    var wait=Math.max(0,420-(performance.now()-t0));
+    if(wait)await new Promise(function(r){setTimeout(r,wait);});
+    spinEnd(btn);
+  }
+}
+function refreshCfg(btn){return spinRun(btn,loadCfg);}
+function refreshLog(btn){return spinRun(btn,loadLog);}
+function refreshTapps(btn){return spinRun(btn,function(){return loadTapps(true);});}
 
 /* 初始化 */
 ov();loadCfg();loadLog();loadWhitelist();loadSchedule();initClock();
